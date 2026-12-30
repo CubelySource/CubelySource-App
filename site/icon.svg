@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CubelySource logo">
+  <rect width="512" height="512" rx="46" fill="#282626"/>
+  <g fill="#B893B2">
+    <path d="M176 60C111 60 58 113 58 178Q58 192 72 192H176Q190 192 190 178V74Q190 60 176 60Z"/>
+    <rect x="194" y="60" width="132" height="132" rx="16"/>
+    <rect x="58" y="196" width="132" height="132" rx="16"/>
+    <path d="M72 332H176Q190 332 190 346V450Q190 464 176 464C111 464 58 411 58 346Q58 332 72 332Z"/>
+    <rect x="194" y="332" width="132" height="132" rx="16"/>
+  </g>
+  <g fill="none" stroke="#B893B2" stroke-width="2.5">
+    <rect x="330" y="60" width="132" height="132" rx="16"/>
+    <rect x="194" y="196" width="132" height="132" rx="16"/>
+    <rect x="330" y="196" width="132" height="132" rx="16"/>
+    <rect x="330" y="332" width="132" height="132" rx="16"/>
+  </g>
+</svg>

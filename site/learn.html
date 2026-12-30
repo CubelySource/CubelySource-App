@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#171717">
+    <meta name="description" content="CubelySource — a timer, training space, statistics and algorithm library for speedcubers.">
+    <title>CubelySource</title>
+    <script>
+    /* First visit: redirect before the app paints, without duplicating the bundle redirect. */
+    (function(){
+      var key='cubelysource_cinematic_intro_seen_115',seen=false;
+      try{seen=localStorage.getItem(key)==='1';}catch(e){}
+      if(!seen){try{seen=sessionStorage.getItem(key)==='1';}catch(e){}}
+      if(!seen&&window.name===key)seen=true;
+      if(seen)return;
+      var file=location.pathname.split('/').pop()||'index.html';
+      var allowed=['index.html','stats.html','practice.html','history.html','algorithms.html','learn.html'];
+      if(allowed.indexOf(file)<0)file='index.html';
+      location.replace('./introduction.html?return='+encodeURIComponent(file+location.search+location.hash));
+    })();
+    </script>
+    <link rel="manifest" href="./manifest.webmanifest?v=1.1.9-typedtimes1">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link rel="stylesheet" href="./style.css?v=1.1.9-typedtimes1">
+</head>
+<!-- PAGE: LEARN — page shell. Edit page-specific styles in style.css under PAGE: LEARN. -->
+<body data-page="Learn">
+    <header class="topbar mobile-tools-enabled">
+        <a class="brand" href="index.html" aria-label="CubelySource — Learn">
+            <img class="brand-logo" src="./icon.svg" alt="" aria-hidden="true">
+        </a>
+        <div class="top-actions" id="topActions">
+            <span id="saveState" class="save-state" aria-label="Your data is saved on this device">● Saved on this device</span>
+            <button class="button ghost small settings-button" id="settingsBtn" type="button" aria-label="Open settings" aria-controls="modalBackdrop" aria-expanded="false" title="Settings"><span>Settings</span></button>
+            <input id="importFile" type="file" accept="application/json,.json" hidden>
+            <input id="csTimerImportFile" type="file" accept=".csv,.txt,.json,text/csv,text/plain,application/json" hidden>
+        </div>
+    </header>
+    <main id="app" class="app-main"></main>
+    <nav id="nav" class="nav" aria-label="Main navigation">
+        <a href="index.html" data-tab="Timer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l3 2M9 2h6"></path></svg>
+            <span>Timer</span>
+        </a>
+        <a href="stats.html" data-tab="Stats">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-9M12 20V4M19 20v-6"></path></svg>
+            <span>Stats</span>
+        </a>
+<a href="practice.html" data-tab="Practice">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>
+            <span>Practice</span>
+        </a>
+<a href="history.html" data-tab="History">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"></path></svg>
+            <span>History</span>
+        </a>
+    </nav>
+    <div id="modalBackdrop" class="modal-backdrop" role="presentation">
+        <section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></section>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- BEGINNER METHOD VISUAL GUIDES: authored in HTML; styled entirely in style.css. -->
+    <template id="lesson-corner-right-insert">
+        <section class="insert-teaching-card" aria-labelledby="cornerRightInsertTitle">
+            <div class="insert-teaching-header">
+                <div>
+                    <span class="mini-label">BEGINNER METHOD · WHITE CORNERS</span>
+                    <h3 id="cornerRightInsertTitle">The Right-hand Trigger</h3>
+                    <p>This is the four-turn move used to place a white corner. It is different from the middle-layer Right Insert shown in the next lesson.</p>
+                </div>
+                <code class="insert-algorithm">R U R' U'</code>
+            </div>
+            <div class="insert-teaching-layout">
+                <div class="insert-diagram-panel">
+                    <div class="insert-diagram-title">Find the corner and its home</div>
+                    <div class="corner-insert-diagram" role="img" aria-label="The target white corner is held at the upper front right UFR position, directly above its destination at the lower front right DFR position. The U, F and R faces meet at this corner.">
+                        <div class="insert-face insert-face-u">
+                            <span class="insert-face-name">U · TOP</span>
+                            <div class="insert-sticker-grid">
+                                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="piece-source">W</i>
+                            </div>
+                            <small>UFR corner is above its home</small>
+                        </div>
+                        <div class="insert-down-arrow" aria-hidden="true">↓</div>
+                        <div class="insert-lower-faces">
+                            <div class="insert-face">
+                                <span class="insert-face-name">F · FRONT</span>
+                                <div class="insert-sticker-grid">
+                                    <i></i><i></i><i class="piece-source-side">F</i>
+                                    <i></i><i></i><i></i>
+                                    <i></i><i></i><i class="piece-target">DFR</i>
+                                </div>
+                            </div>
+                            <div class="insert-face">
+                                <span class="insert-face-name">R · RIGHT</span>
+                                <div class="insert-sticker-grid">
+                                    <i class="piece-source-side">R</i><i></i><i></i>
+                                    <i></i><i></i><i></i>
+                                    <i class="piece-target">DFR</i><i></i><i></i>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="insert-diagram-caption">The same corner touches U, F and R at UFR. Its home is the matching lower-front-right corner, DFR.</p>
+                    </div>
+                </div>
+                <div class="insert-instructions">
+                    <h4>Follow these steps</h4>
+                    <ol class="insert-step-list">
+                        <li><strong>Keep the white cross on the bottom.</strong><span>Do not turn the whole cube upside down while inserting corners.</span></li>
+                        <li><strong>Find the corner's home.</strong><span>The corner belongs between the two centres that match its two non-white stickers.</span></li>
+                        <li><strong>Bring it to UFR.</strong><span>Use U turns until the corner is directly above its home at the upper-front-right position.</span></li>
+                        <li><strong>Repeat the right-hand trigger.</strong><span>Do <code>R U R' U'</code>, then check the same corner. Repeat until white faces down and both side colours line up.</span></li>
+                    </ol>
+                    <div class="insert-caution"><strong>How many times?</strong> White facing right = 1 repeat. White facing up = 3 repeats. White facing front = 5 repeats. The diagram shows white facing up, so this example uses 3 repeats. Keep the same corner at UFR and check that it is solved.</div>
+                </div>
+            </div>
+            <div class="insert-move-breakdown">
+                <div class="insert-move"><kbd>R</kbd><span><strong>Right face clockwise</strong><small>Look directly at the right face.</small></span><b aria-hidden="true">↻</b></div>
+                <div class="insert-move"><kbd>U</kbd><span><strong>Top face clockwise</strong><small>Look down at the top face.</small></span><b aria-hidden="true">↻</b></div>
+                <div class="insert-move"><kbd>R'</kbd><span><strong>Right face backwards</strong><small>The apostrophe means counter-clockwise.</small></span><b aria-hidden="true">↺</b></div>
+                <div class="insert-move"><kbd>U'</kbd><span><strong>Top face backwards</strong><small>Counter-clockwise, viewed from above.</small></span><b aria-hidden="true">↺</b></div>
+            </div>
+            <p class="insert-notation-note"><strong>Move notation:</strong> letters name the face. A letter means a quarter-turn clockwise when looking directly at that face; an apostrophe (<code>'</code>) means the opposite direction; <code>2</code> means a half-turn.</p>
+        </section>
+    </template>
+
+    <template id="lesson-second-layer-inserts">
+        <section class="insert-teaching-card" aria-labelledby="secondLayerInsertTitle">
+            <div class="insert-teaching-header">
+                <div>
+                    <span class="mini-label">BEGINNER METHOD · SECOND LAYER</span>
+                    <h3 id="secondLayerInsertTitle">Choose the correct edge insert</h3>
+                    <p>First match the edge's front colour with the front centre. Its other colour tells you which side it belongs on.</p>
+                </div>
+                <span class="insert-algorithm-label">Two directions</span>
+            </div>
+            <div class="insert-choice-grid">
+                <article class="insert-choice-card">
+                    <div class="insert-choice-head"><span class="insert-direction-icon">→</span><div><strong>Right Insert</strong><small>The other colour belongs on the right centre.</small></div></div>
+                    <code class="insert-long-algorithm">U R U' R' U' F' U F</code>
+                    <ol><li>Match the front colour to the front centre.</li><li>Check that the edge's other colour matches the right centre.</li><li>Perform the algorithm above.</li></ol>
+                    <div class="insert-mini-moves"><span><kbd>R</kbd> right face</span><span><kbd>U</kbd> top face</span><span><kbd>F</kbd> front face</span></div>
+                </article>
+                <article class="insert-choice-card">
+                    <div class="insert-choice-head"><span class="insert-direction-icon left">←</span><div><strong>Left Insert</strong><small>The other colour belongs on the left centre.</small></div></div>
+                    <code class="insert-long-algorithm">U' L' U L U F U' F'</code>
+                    <ol><li>Match the front colour to the front centre.</li><li>Check that the edge's other colour matches the left centre.</li><li>Perform the algorithm above.</li></ol>
+                    <div class="insert-mini-moves"><span><kbd>L</kbd> left face</span><span><kbd>U</kbd> top face</span><span><kbd>F</kbd> front face</span></div>
+                </article>
+            </div>
+            <div class="insert-caution"><strong>How to read the arrows:</strong> clockwise and counter-clockwise are always judged while looking directly at the face named by the letter. The apostrophe turns that face the opposite way.</div>
+        </section>
+    </template>
+
+    <noscript><p class="noscript-message">CubelySource needs JavaScript to run the timer and training features.</p></noscript>
+    <!-- Supabase JavaScript SDK (official UMD CDN build). -->
+    <script defer src="./js/app.bundle.js?v=1.1.9-typedtimes1"></script>
+</body>
+</html>

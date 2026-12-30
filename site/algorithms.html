@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#171717">
+    <meta name="description" content="CubelySource — a timer, training space, statistics and algorithm library for speedcubers.">
+    <title>CubelySource</title>
+    <script>
+    /* First visit: redirect before the app paints, without duplicating the bundle redirect. */
+    (function(){
+      var key='cubelysource_cinematic_intro_seen_115',seen=false;
+      try{seen=localStorage.getItem(key)==='1';}catch(e){}
+      if(!seen){try{seen=sessionStorage.getItem(key)==='1';}catch(e){}}
+      if(!seen&&window.name===key)seen=true;
+      if(seen)return;
+      var file=location.pathname.split('/').pop()||'index.html';
+      var allowed=['index.html','stats.html','practice.html','history.html','algorithms.html','learn.html'];
+      if(allowed.indexOf(file)<0)file='index.html';
+      location.replace('./introduction.html?return='+encodeURIComponent(file+location.search+location.hash));
+    })();
+    </script>
+    <link rel="manifest" href="./manifest.webmanifest?v=1.1.9-typedtimes1">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link rel="stylesheet" href="./style.css?v=1.1.9-typedtimes1">
+</head>
+<!-- PAGE: ALGORITHMS — page shell. Edit page-specific styles in style.css under PAGE: ALGORITHMS. -->
+<body data-page="Algorithms">
+    <header class="topbar mobile-tools-enabled">
+        <a class="brand" href="index.html" aria-label="CubelySource — Algorithms">
+            <img class="brand-logo" src="./icon.svg" alt="" aria-hidden="true">
+        </a>
+        <div class="top-actions" id="topActions">
+            <span id="saveState" class="save-state" aria-label="Your data is saved on this device">● Saved on this device</span>
+            <button class="button ghost small settings-button" id="settingsBtn" type="button" aria-label="Open settings" aria-controls="modalBackdrop" aria-expanded="false" title="Settings"><span>Settings</span></button>
+            <input id="importFile" type="file" accept="application/json,.json" hidden>
+            <input id="csTimerImportFile" type="file" accept=".csv,.txt,.json,text/csv,text/plain,application/json" hidden>
+        </div>
+    </header>
+    <main id="app" class="app-main"></main>
+    <nav id="nav" class="nav" aria-label="Main navigation">
+        <a href="index.html" data-tab="Timer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l3 2M9 2h6"></path></svg>
+            <span>Timer</span>
+        </a>
+        <a href="stats.html" data-tab="Stats">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-9M12 20V4M19 20v-6"></path></svg>
+            <span>Stats</span>
+        </a>
+<a href="practice.html" data-tab="Practice">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>
+            <span>Practice</span>
+        </a>
+<a href="history.html" data-tab="History">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"></path></svg>
+            <span>History</span>
+        </a>
+    </nav>
+    <div id="modalBackdrop" class="modal-backdrop" role="presentation">
+        <section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></section>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <noscript><p class="noscript-message">CubelySource needs JavaScript to run the timer and training features.</p></noscript>
+    <!-- Supabase JavaScript SDK (official UMD CDN build). -->
+    <script defer src="./js/app.bundle.js?v=1.1.9-typedtimes1"></script>
+</body>
+</html>

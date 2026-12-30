@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171717">
+  <title>CubelySource</title>
+    <script defer src="./js/18-i18n.js?v=1.1.9-typedtimes1"></script>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #171717;
+      --surface: #202020;
+      --surface-2: #292929;
+      --surface-3: #343434;
+      --line: #3d3d3d;
+      --text: #f4f1f3;
+      --muted: #aaa5aa;
+      --accent: #d98fba;
+      --accent-soft: color-mix(in srgb, var(--accent) 20%, #202020);
+      --accent-ink: #221b20;
+      --green: #88a77b;
+      --red: #a75a55;
+      --ease: cubic-bezier(.2,.75,.25,1);
+      --intro-radius: 5px;
+      --intro-font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; background: var(--bg); color: var(--text); font-family: var(--intro-font); }
+    body { overflow-x: hidden; overflow-y: auto; }
+    button, a { font: inherit; }
+    button { cursor: pointer; }
+    .cinema-shell { zoom: var(--intro-font-scale, 1); width: calc(100% / var(--intro-font-scale, 1)); min-height: calc(100svh / var(--intro-font-scale, 1)); position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; padding: max(24px, env(safe-area-inset-top)) clamp(22px, 5vw, 76px) max(22px, env(safe-area-inset-bottom)); }
+    .cinema-shell::before, .cinema-shell::after { content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(1px); }
+    .cinema-shell::before { width: min(58vw, 760px); aspect-ratio: 1; right: -17vw; top: -32vw; border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent); box-shadow: 0 0 0 42px color-mix(in srgb, var(--accent) 3%, transparent), 0 0 0 90px color-mix(in srgb, var(--accent) 2%, transparent); opacity: .75; }
+    .cinema-shell::after { width: min(42vw, 560px); aspect-ratio: 1; left: -21vw; bottom: -30vw; border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent); box-shadow: 0 0 0 34px color-mix(in srgb, var(--accent) 2%, transparent); opacity: .65; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: min(1440px, 100%); margin: 0 auto; position: relative; z-index: 5; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; letter-spacing: .01em; font-weight: 760; }
+    .brand img { width: 36px; height: 36px; object-fit: contain; }
+    .brand span { font-size: 15px; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .eyebrow { color: var(--muted); font-size: 10px; letter-spacing: .2em; font-weight: 800; text-transform: uppercase; }
+    .text-button { white-space: nowrap; border: 0; background: transparent; color: var(--muted); padding: 10px 4px; font-size: 12px; font-weight: 700; transition: color .2s ease, transform .2s ease; }
+    .text-button:hover { color: var(--text); transform: translateY(-1px); }
+    .stage { width: min(1440px, 100%); flex: 1; min-height: 0; display: grid; place-items: center; margin: 0 auto; position: relative; }
+    .scene { width: 100%; display: none; align-items: center; justify-content: center; gap: clamp(34px, 6vw, 110px); grid-template-columns: minmax(280px, .86fr) minmax(320px, 1.14fr); padding: 48px 0 30px; }
+    .scene.active { display: grid; animation: scene-in .72s var(--ease) both; }
+    .scene.welcome, .scene.choice, .scene.done { grid-template-columns: minmax(0, 1fr); text-align: center; max-width: 980px; }
+    @keyframes scene-in { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.986); filter: blur(7px); } to { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); } }
+    .copy { max-width: 590px; }
+    .copy .eyebrow { margin-bottom: 23px; display: block; }
+    h1, h2, p { margin: 0; }
+    .headline { font-size: clamp(42px, 6.5vw, 88px); line-height: .99; letter-spacing: -.065em; font-weight: 790; max-width: 850px; }
+    .headline .accent { color: var(--accent); }
+    .subcopy { margin-top: 24px; color: var(--muted); font-size: clamp(15px, 1.55vw, 19px); line-height: 1.65; max-width: 540px; }
+    .welcome .subcopy, .choice .subcopy, .done .subcopy { margin-inline: auto; max-width: 630px; }
+    .welcome-mark { width: clamp(76px, 10vw, 124px); height: clamp(76px, 10vw, 124px); object-fit: contain; margin-bottom: 32px; filter: drop-shadow(0 12px 36px color-mix(in srgb, var(--accent) 18%, transparent)); animation: mark-arrive 1.05s var(--ease) both; }
+    @keyframes mark-arrive { from { opacity: 0; transform: translateY(18px) scale(.84) rotate(-7deg); } to { opacity: 1; transform: translateY(0) scale(1) rotate(0); } }
+    .welcome .eyebrow { display: block; margin-bottom: 20px; }
+    .actions { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 13px; margin-top: 34px; }
+    .welcome .actions, .choice .actions, .done .actions { justify-content: center; }
+    .scene[data-scene="finished"] > div { width: 100%; display: flex; flex-direction: column; align-items: center; }
+    /* Keep the completion actions as one centred group. The previous auto margins
+       on #finishLink consumed the available flex space and pushed Replay to the edge. */
+    .finish-actions { width: fit-content; max-width: 100%; display: flex; justify-content: center; align-items: center; gap: 13px; margin: 34px auto 0; }
+    .finish-actions > * { flex: 0 0 auto; }
+    #finishLink, #finishLink:link, #finishLink:visited, #finishLink:hover, #finishLink:focus { display: inline-flex; min-width: 190px; min-height: 52px; margin: 0 !important; align-items: center; justify-content: center; gap: 10px; color: var(--accent-ink) !important; background: var(--accent) !important; text-decoration: none !important; text-align: center; line-height: 1.2; }
+    #finishLink:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, white); outline-offset: 4px; }
+    .button { min-height: 48px; padding: 0 21px; border-radius: var(--intro-radius); border: 1px solid transparent; font-size: 13px; font-weight: 800; transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    .button:hover { transform: translateY(-2px); }
+    .button.primary { color: var(--accent-ink); background: var(--accent); box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 18%, transparent); }
+    .button.primary:hover { box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 25%, transparent); }
+    .button.secondary { color: var(--text); background: var(--surface-2); border-color: var(--line); }
+    .button.ghost { color: var(--muted); background: transparent; border-color: var(--line); }
+    .visual { width: 100%; max-width: 690px; min-width: 0; justify-self: end; perspective: 1200px; }
+    .mock-window { overflow: hidden; border: 1px solid #494449; border-radius: calc(var(--intro-radius) * 1.55); background: #202020; box-shadow: 0 34px 100px #0008, 0 0 0 8px #ffffff05; transform: rotateY(-7deg) rotateX(2deg); animation: mock-float 7s ease-in-out infinite; }
+    @keyframes mock-float { 0%,100% { transform: rotateY(-7deg) rotateX(2deg) translateY(0); } 50% { transform: rotateY(-4deg) rotateX(1deg) translateY(-9px); } }
+    .mock-top { height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 15px; border-bottom: 1px solid #3a363a; color: #8c858c; font-size: 10px; }
+    .mock-dot { width: 7px; height: 7px; border-radius: 50%; background: #595359; }
+    .mock-title { margin-left: 7px; font-weight: 700; }
+    .mock-body { padding: clamp(18px, 3vw, 30px); }
+    .mock-label { color: #918b91; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; }
+    .mock-time { text-align: center; margin: 17px 0; font-size: clamp(50px, 7vw, 88px); line-height: 1; letter-spacing: -.07em; font-weight: 650; color: #f5f0f4; font-variant-numeric: tabular-nums; }
+    .mock-scramble { text-align: center; color: #c4bbc3; font-size: clamp(10px, 1vw, 13px); line-height: 1.9; letter-spacing: .04em; padding: 12px; border: 1px solid #3c373c; border-radius: 11px; }
+    .mock-pills { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; margin-top: 17px; }
+    .mock-pill { background: #2b282b; border: 1px solid #403a40; border-radius: calc(var(--intro-radius) * .72); text-align: center; padding: 11px 5px; }
+    .mock-pill small { display: block; color: #968e96; font-size: 9px; font-weight: 700; }
+    .mock-pill strong { display: block; margin-top: 5px; font-size: 15px; font-weight: 750; }
+    .mock-chart { height: 175px; position: relative; margin-top: 20px; padding: 14px; border: 1px solid #3d383d; border-radius: 12px; background: repeating-linear-gradient(to bottom, transparent 0 39px, #ffffff0d 40px); }
+    .mock-chart svg { width: 100%; height: 100%; overflow: visible; }
+    .mock-chart path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw-line 2.2s .45s var(--ease) forwards; }
+    @keyframes draw-line { to { stroke-dashoffset: 0; } }
+    .mock-chart circle { fill: var(--accent); opacity: 0; animation: point-in .4s 1.8s ease forwards; }
+    @keyframes point-in { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+    .mock-coach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 18px; }
+    .coach-card { background: #292629; border: 1px solid #403940; border-radius: 12px; padding: 16px; }
+    .coach-card small { display: block; color: #a29aa2; font-size: 10px; font-weight: 700; }
+    .coach-card strong { display: block; margin-top: 7px; font-size: 17px; }
+    .meter { height: 5px; background: #464046; border-radius: 20px; margin-top: 13px; overflow: hidden; }
+    .meter span { display: block; height: 100%; width: var(--value,50%); background: var(--accent); border-radius: inherit; transform-origin: left; animation: meter-in 1.2s .5s var(--ease) both; }
+    @keyframes meter-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .drill-list { display: grid; gap: 10px; margin-top: 19px; }
+    .drill { display: flex; align-items: center; gap: 13px; padding: 13px; border: 1px solid #403a40; border-radius: 12px; background: #292629; }
+    .drill-icon { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 10px; color: var(--accent); background: var(--accent-soft); font-size: 16px; font-weight: 900; }
+    .drill strong { display: block; font-size: 12px; }
+    .drill small { display: block; margin-top: 4px; color: #9b939b; font-size: 10px; }
+    .choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 230px)); justify-content: center; gap: 14px; margin-top: 35px; }
+    .choice-card { min-height: 145px; padding: 22px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); text-align: left; color: var(--text); transition: transform .22s ease, border-color .22s ease, background .22s ease; }
+    .choice-card:hover { transform: translateY(-4px); border-color: var(--accent); background: var(--surface-2); }
+    .choice-card .symbol { color: var(--accent); font-size: 23px; margin-bottom: 19px; }
+    .choice-card strong { display: block; font-size: 14px; }
+    .choice-card small { display: block; color: var(--muted); font-size: 11px; margin-top: 8px; line-height: 1.5; }
+    .tour-card { max-width: 650px; margin: 30px auto 0; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: clamp(20px, 4vw, 36px); text-align: left; }
+    .tour-card h2 { font-size: 26px; letter-spacing: -.04em; }
+    .tour-card p { margin-top: 10px; color: var(--muted); line-height: 1.6; font-size: 14px; }
+    .tour-steps { display: flex; gap: 6px; margin-top: 26px; }
+    .tour-steps span { height: 4px; flex: 1; border-radius: 5px; background: var(--surface-3); }
+    .tour-steps span.done { background: var(--accent); }
+    .footer { width: min(1440px,100%); display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: auto auto 0; position: relative; z-index: 5; }
+    .progress { display: flex; align-items: center; gap: 6px; flex: 1; max-width: 370px; }
+    .progress-segment { height: 3px; flex: 1; background: #464046; border-radius: 5px; overflow: hidden; }
+    .progress-segment span { display: block; width: 0; height: 100%; background: var(--accent); }
+    .progress-segment.complete span { width: 100%; }
+    .progress-segment.current span { animation: progress-fill 7.2s linear forwards; }
+    @keyframes progress-fill { to { width: 100%; } }
+    .footer-label { color: #8f878f; font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .control-row { display: flex; align-items: center; gap: 8px; }
+    .control { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--text); background: #252225; font-size: 15px; transition: border-color .2s ease, transform .2s ease, color .2s ease; }
+    .control:hover { transform: translateY(-2px); border-color: var(--accent); color: var(--accent); }
+    .control:disabled { opacity: .25; cursor: default; transform: none; }
+    .hide { display: none !important; }
+    .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    @media (max-width: 800px) {
+      .cinema-shell { padding-inline: 22px; }
+      .scene { grid-template-columns: 1fr; gap: 28px; padding: 35px 0 24px; }
+      .copy { max-width: 700px; }
+      .headline { font-size: clamp(40px, 10vw, 68px); }
+      .subcopy { margin-top: 17px; }
+      .visual { max-width: 580px; justify-self: center; }
+      .mock-window { transform: none; animation: none; }
+      .mock-chart { height: 110px; }
+      .mock-time { font-size: clamp(44px, 12vw, 65px); }
+      .footer { margin-top: 18px; }
+    }
+    @media (max-width: 520px) {
+      body { overflow-y: auto; }
+      .cinema-shell { min-height: 100svh; padding: 16px 18px max(16px, env(safe-area-inset-bottom)); }
+      .brand img { width: 31px; height: 31px; }
+      .brand span { font-size: 13px; }
+      .eyebrow { font-size: 9px; }
+      .top-actions #headerKicker { display: none; }
+      .scene { padding: 24px 0 16px; gap: 21px; }
+      .headline { font-size: clamp(38px, 11vw, 53px); }
+      .subcopy { font-size: 14px; line-height: 1.55; }
+      .visual { max-width: 100%; }
+      .mock-body { padding: 14px; }
+      .mock-pills { gap: 5px; }
+      .mock-pill { padding: 8px 3px; }
+      .mock-pill strong { font-size: 13px; }
+      .mock-chart { height: 90px; }
+      .choice-grid { grid-template-columns: minmax(0,1fr); max-width: 360px; margin: 25px auto 0; }
+      .finish-actions { width: 100%; flex-direction: column; gap: 10px; }
+      .finish-actions > .button, .finish-actions > a { width: min(100%, 280px); }
+      .choice-card { min-height: 112px; }
+      .footer { flex-wrap: wrap; }
+      .progress { order: 2; flex-basis: 100%; max-width: none; }
+      .footer-label { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="cinema-shell" id="prototype">
+    <header class="topline">
+      <a class="brand" href="index.html" id="brandHome" aria-label="CubelySource home"><img id="brandMark" src="./icon.svg" alt=""><span>CubelySource</span></a>
+      <div class="top-actions"><span class="eyebrow" id="headerKicker">A QUICK INTRODUCTION</span><button class="text-button" id="skipButton" type="button">Skip introduction ↗</button></div>
+    </header>
+
+    <main class="stage" aria-live="polite">
+      <section class="scene welcome active" data-scene="welcome">
+        <div>
+          <img class="welcome-mark" id="heroMark" src="./icon.svg" alt="CubelySource logo">
+          <span class="eyebrow">A different way to practise</span>
+          <h1 class="headline">Become a better<br><span class="accent">speedcuber.</span></h1>
+          <p class="subcopy">Your solves. Your progress. Your personal coach.<br>Everything you need to practise with purpose.</p>
+          <div class="actions"><button class="button primary" id="beginButton" type="button">Get started <span aria-hidden="true">→</span></button><button class="button ghost" id="welcomeSkip" type="button">Skip introduction</button></div>
+        </div>
+      </section>
+
+      <section class="scene" data-scene="timer">
+        <div class="copy"><span class="eyebrow">01 / Solve</span><h2 class="headline">Every solve<br>starts <span class="accent">somewhere.</span></h2><p class="subcopy">A focused timer for your sessions. Track attempts, splits, averages and personal bests without getting in the way of your practice.</p></div>
+        <div class="visual"><div class="mock-window"><div class="mock-top"><i class="mock-dot"></i><i class="mock-dot"></i><i class="mock-dot"></i><span class="mock-title">Timer · 3×3</span></div><div class="mock-body"><div class="mock-label">Current solve</div><div class="mock-time">12.48</div><div class="mock-scramble">R U2 F' L2 D R2 U' B2 L' U2 F2 D' R U' L2 B' U</div><div class="mock-pills"><div class="mock-pill"><small>LAST</small><strong>12.48</strong></div><div class="mock-pill"><small>AO5</small><strong>13.02</strong></div><div class="mock-pill"><small>AO12</small><strong>13.41</strong></div><div class="mock-pill"><small>PB</small><strong>11.86</strong></div></div></div></div></div>
+      </section>
+
+      <section class="scene" data-scene="stats">
+        <div class="copy"><span class="eyebrow">02 / Understand</span><h2 class="headline">See the story<br>behind your <span class="accent">times.</span></h2><p class="subcopy">Go beyond a single personal best. Follow your averages and see how your solving changes over time.</p></div>
+        <div class="visual"><div class="mock-window"><div class="mock-top"><i class="mock-dot"></i><i class="mock-dot"></i><i class="mock-dot"></i><span class="mock-title">Statistics · 3×3</span></div><div class="mock-body"><div class="mock-label">Average of 12 · recent progress</div><div class="mock-chart"><svg viewBox="0 0 520 145" preserveAspectRatio="none"><path d="M5 120 C35 108 44 93 70 100 S112 122 140 82 S180 87 202 74 S245 95 268 62 S302 77 329 47 S369 68 390 40 S431 52 455 25 S490 38 515 12"></path><circle cx="515" cy="12" r="4"></circle></svg></div><div class="mock-pills"><div class="mock-pill"><small>BEST AO5</small><strong>12.61</strong></div><div class="mock-pill"><small>BEST AO12</small><strong>13.08</strong></div><div class="mock-pill"><small>MEAN</small><strong>13.72</strong></div><div class="mock-pill"><small>SOLVES</small><strong>248</strong></div></div></div></div></div>
+      </section>
+
+      <section class="scene" data-scene="coach">
+        <div class="copy"><span class="eyebrow">03 / Improve</span><h2 class="headline">Know what<br>to work on <span class="accent">next.</span></h2><p class="subcopy">Your solve stages reveal where time is being spent. Get practical recommendations based on the parts of your solve furthest from your goals.</p></div>
+        <div class="visual"><div class="mock-window"><div class="mock-top"><i class="mock-dot"></i><i class="mock-dot"></i><i class="mock-dot"></i><span class="mock-title">Coaching overview</span></div><div class="mock-body"><div class="mock-label">Your stage balance</div><div class="mock-coach-grid"><div class="coach-card"><small>Cross</small><strong>1.8s</strong><div class="meter"><span style="--value:78%"></span></div></div><div class="coach-card"><small>F2L</small><strong>7.4s</strong><div class="meter"><span style="--value:48%"></span></div></div><div class="coach-card"><small>OLL</small><strong>2.9s</strong><div class="meter"><span style="--value:85%"></span></div></div><div class="coach-card"><small>PLL</small><strong>2.6s</strong><div class="meter"><span style="--value:91%"></span></div></div></div><div class="drill" style="margin-top:14px"><div class="drill-icon">✦</div><div><strong>Recommended focus · F2L efficiency</strong><small>Work on lookahead and smoother pair solutions.</small></div></div></div></div></div>
+      </section>
+
+      <section class="scene" data-scene="practice">
+        <div class="copy"><span class="eyebrow">04 / Practise</span><h2 class="headline">Turn insight<br>into <span class="accent">progress.</span></h2><p class="subcopy">Choose a drill, focus on one skill and build consistency. Your training space helps turn small improvements into better solves.</p></div>
+        <div class="visual"><div class="mock-window"><div class="mock-top"><i class="mock-dot"></i><i class="mock-dot"></i><i class="mock-dot"></i><span class="mock-title">Practice library</span></div><div class="mock-body"><div class="mock-label">Picked for your practice</div><div class="drill-list"><div class="drill"><div class="drill-icon">↗</div><div><strong>F2L lookahead</strong><small>10 min · Intermediate</small></div></div><div class="drill"><div class="drill-icon">◈</div><div><strong>Cross planning</strong><small>8 min · Beginner</small></div></div><div class="drill"><div class="drill-icon">◎</div><div><strong>Last-layer recognition</strong><small>12 min · Intermediate</small></div></div></div></div></div></div>
+      </section>
+
+      <section class="scene choice" data-scene="choice">
+        <div><span class="eyebrow">That's CubelySource</span><h2 class="headline">Your next solve<br>starts <span class="accent">here.</span></h2><p class="subcopy">Want a quick look around the actual app, or would you rather explore at your own pace?</p>
+          <div class="choice-grid"><button class="choice-card" id="tourButton" type="button"><div class="symbol">⌖</div><strong>Take the interactive tour</strong><small>See where the main tools live inside CubelySource.</small></button><button class="choice-card" id="exploreButton" type="button"><div class="symbol">↗</div><strong>Explore on my own</strong><small>Go straight to the app and start cubing.</small></button></div>
+        </div>
+      </section>
+
+      <section class="scene done" data-scene="tour">
+        <div><span class="eyebrow" id="tourEyebrow">INTERACTIVE TOUR · 01 / 04</span><h2 class="headline" id="tourTitle">Meet your <span class="accent">timer.</span></h2><div class="tour-card"><h2 id="tourCardTitle">Your solving workspace</h2><p id="tourCopy">Start a solve, use inspection if you prefer, and switch between normal and split timing.</p><div class="tour-steps" id="tourSteps"><span class="done"></span><span></span><span></span><span></span></div></div><div class="actions"><button class="button secondary" id="tourBack" type="button">Back</button><button class="button primary" id="tourNext" type="button">Next step →</button><button class="button ghost" id="tourExit" type="button">Skip tour</button></div></div>
+      </section>
+
+      <section class="scene done" data-scene="finished">
+        <div><img class="welcome-mark" src="./icon.svg" id="finishedMark" alt="CubelySource logo"><span class="eyebrow">You're all set</span><h2 class="headline">Let's make your<br>next solve <span class="accent">count.</span></h2><p class="subcopy">Your workspace is ready whenever you are.</p><div class="actions finish-actions"><a class="button primary" id="finishLink" href="index.html">Start cubing <span aria-hidden="true">→</span></a><button class="button ghost" id="replayButton" type="button">Replay introduction</button></div></div>
+      </section>
+    </main>
+
+    <footer class="footer" id="presentationFooter">
+      <span class="footer-label" id="footerLabel">WELCOME</span>
+      <div class="progress" id="progress" aria-label="Introduction progress"><div class="progress-segment"><span></span></div><div class="progress-segment"><span></span></div><div class="progress-segment"><span></span></div><div class="progress-segment"><span></span></div></div>
+      <div class="control-row"><button class="control" id="pauseButton" type="button" aria-label="Pause automatic presentation" title="Pause automatic presentation">Ⅱ</button><button class="control" id="previousButton" type="button" aria-label="Previous slide" title="Previous slide">←</button><button class="control" id="nextButton" type="button" aria-label="Next slide" title="Next slide">→</button></div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = selector => document.querySelector(selector);
+      const scenes = [...document.querySelectorAll('[data-scene]')];
+      const slideNames = ['welcome', 'timer', 'stats', 'coach', 'practice', 'choice', 'tour', 'finished'];
+      const featureScenes = ['timer', 'stats', 'coach', 'practice'];
+      const tour = [
+        { eyebrow: 'INTERACTIVE TOUR · 01 / 04', title: 'Meet your <span class="accent">timer.</span>', card: 'Your solving workspace', copy: 'Start a solve, choose an event, and use Normal or Split mode when you want stage times.' },
+        { eyebrow: 'INTERACTIVE TOUR · 02 / 04', title: 'Explore your <span class="accent">stats.</span>', card: 'Understand your averages', copy: 'See your latest solve, personal best, current Ao5 and Ao12, and how your times change over time.' },
+        { eyebrow: 'INTERACTIVE TOUR · 03 / 04', title: 'Find your <span class="accent">focus.</span>', card: 'Your coaching overview', copy: 'Set a target and use Cross, F2L, OLL and PLL splits to identify a useful next area to practise.' },
+        { eyebrow: 'INTERACTIVE TOUR · 04 / 04', title: 'Build a better <span class="accent">routine.</span>', card: 'Practice with purpose', copy: 'Choose a drill, follow its checklist, or create a training session around one skill.' }
+      ];
+      const INTRO_SEEN_KEY = 'cubelysource_cinematic_intro_seen_115';
+      const returnPages = new Set(['index.html', 'stats.html', 'practice.html', 'history.html', 'algorithms.html', 'learn.html']);
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
+      let current = 0, tourIndex = 0, timer = null, paused = false;
+      let slideDeadline = 0, remainingMs = 7200, hovered = false;
+      const duration = 7200;
+
+      function safeReturnTarget() {
+        const requested = new URLSearchParams(location.search).get('return') || 'index.html';
+        try {
+          const target = new URL(requested, location.href);
+          const file = target.pathname.split('/').pop() || 'index.html';
+          if (target.origin !== location.origin || !returnPages.has(file)) return 'index.html';
+          return `${file}${target.search}${target.hash}`;
+        } catch (_) { return 'index.html'; }
+      }
+      function markIntroductionSeen() {
+        try { localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch (_) {}
+        try { sessionStorage.setItem(INTRO_SEEN_KEY, '1'); } catch (_) {}
+        window.name = INTRO_SEEN_KEY;
+      }
+      function goToApp() {
+        markIntroductionSeen();
+        location.replace(safeReturnTarget());
+      }
+      function applySavedTheme() {
+        try {
+          const data = JSON.parse(localStorage.getItem('cubecoach_v1_data') || 'null');
+          const settings = data?.settings || {};
+          if (settings.christmasTheme) {
+            document.documentElement.style.setProperty('--accent', '#8ba77b');
+            document.documentElement.style.setProperty('--accent-ink', '#182018');
+            document.documentElement.style.setProperty('--accent-soft', '#2a382b');
+            document.documentElement.style.setProperty('--green', '#8ba77b');
+            document.documentElement.style.setProperty('--red', '#a75a55');
+            ['#brandMark', '#heroMark', '#finishedMark'].forEach(selector => { const image = $(selector); if (image) image.src = './christmas-logo.png'; });
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#202522');
+          } else {
+            const h = Number(settings.accentHue), sat = Number(settings.accentSaturation ?? 49), light = Number(settings.accentLightness ?? 71);
+            if (Number.isFinite(h)) {
+              document.documentElement.style.setProperty('--accent', `hsl(${Math.max(0,Math.min(360,h))} ${Math.max(0,Math.min(100,sat))}% ${Math.max(0,Math.min(100,light))}%)`);
+            }
+          }
+          const storedRadius = Number(settings.cornerRadius);
+          const legacyDefaultRadius = Number(settings.cornerRadiusDefaultVersion || 0) < 2 && storedRadius === 14;
+          const radius = legacyDefaultRadius ? 5 : (Number.isFinite(storedRadius) ? Math.max(0, Math.min(28, storedRadius)) : 5);
+          document.documentElement.style.setProperty('--intro-radius', `${radius}px`);
+          const fontScale = Number(settings.generalFontSize);
+          document.documentElement.style.setProperty('--intro-font-scale', String(Math.max(0.85, Math.min(1.2, Number.isFinite(fontScale) && fontScale > 0 ? fontScale / 100 : 1))));
+          const fonts = {
+            inter: 'Inter, ui-sans-serif, system-ui, sans-serif', system: 'system-ui, sans-serif', arial: 'Arial, sans-serif',
+            helvetica: 'Helvetica, Arial, sans-serif', roboto: 'Roboto, Arial, sans-serif', 'open-sans': '"Open Sans", Arial, sans-serif',
+            lato: 'Lato, Arial, sans-serif', montserrat: 'Montserrat, Arial, sans-serif', poppins: 'Poppins, Arial, sans-serif',
+            nunito: 'Nunito, Arial, sans-serif', raleway: 'Raleway, Arial, sans-serif', ubuntu: 'Ubuntu, Arial, sans-serif',
+            'fira-sans': '"Fira Sans", Arial, sans-serif', 'source-sans': '"Source Sans 3", Arial, sans-serif',
+            georgia: 'Georgia, serif', merriweather: 'Merriweather, Georgia, serif', playfair: '"Playfair Display", Georgia, serif',
+            garamond: 'Garamond, Georgia, serif', verdana: 'Verdana, sans-serif', tahoma: 'Tahoma, sans-serif'
+          };
+          const font = fonts[settings.globalFont] || fonts[settings.appFont];
+          if (font) document.documentElement.style.setProperty('--intro-font', font);
+        } catch (_) { /* Use the default theme when stored settings are unavailable. */ }
+      }
+      function clearAutoplay() {
+        if (timer) window.clearTimeout(timer);
+        timer = null;
+        slideDeadline = 0;
+      }
+      function setProgress(index, animate = false) {
+        const progress = $('#progress');
+        if (!progress) return;
+        [...progress.children].forEach((bar, i) => {
+          bar.classList.remove('complete', 'current');
+          const fill = bar.firstElementChild;
+          fill.style.animation = 'none';
+          fill.style.transform = '';
+          if (i < index) { bar.classList.add('complete'); fill.style.transform = 'scaleX(1)'; }
+          if (i === index && animate && !reducedMotion) {
+            void bar.offsetWidth;
+            bar.classList.add('current');
+            fill.style.animation = `progress-fill ${remainingMs}ms linear forwards`;
+          }
+        });
+      }
+      function updateChrome(name) {
+        const presentation = featureScenes.includes(name);
+        $('#headerKicker').textContent = name === 'welcome' ? 'A QUICK INTRODUCTION' : presentation ? 'GET TO KNOW YOUR WORKSPACE' : 'CUBELYSOURCE';
+        $('#skipButton').classList.toggle('hide', name === 'finished');
+        $('#presentationFooter').classList.toggle('hide', name === 'finished');
+        $('#progress').classList.toggle('hide', !presentation);
+        $('#footerLabel').textContent = presentation ? `${featureScenes.indexOf(name) + 1} / 04` : name.toUpperCase();
+        $('#pauseButton').classList.toggle('hide', !presentation);
+        $('#previousButton').disabled = !presentation || featureScenes.indexOf(name) === 0;
+        $('#nextButton').classList.toggle('hide', !presentation);
+      }
+      function armAutoplay(delay = duration) {
+        clearAutoplay();
+        if (paused || reducedMotion || hovered || document.hidden || !featureScenes.includes(slideNames[current])) return;
+        remainingMs = Math.max(250, delay);
+        slideDeadline = Date.now() + remainingMs;
+        setProgress(featureScenes.indexOf(slideNames[current]), true);
+        timer = window.setTimeout(advanceFeature, remainingMs);
+      }
+      function show(name, options = {}) {
+        clearAutoplay();
+        current = Math.max(0, slideNames.indexOf(name));
+        remainingMs = duration;
+        scenes.forEach(scene => scene.classList.toggle('active', scene.dataset.scene === name));
+        updateChrome(name);
+        setProgress(featureScenes.includes(name) ? featureScenes.indexOf(name) : -1, false);
+        if (featureScenes.includes(name) && options.autoplay !== false) armAutoplay(duration);
+      }
+      function advanceFeature() {
+        const index = featureScenes.indexOf(slideNames[current]);
+        if (index >= 0 && index < featureScenes.length - 1) show(featureScenes[index + 1]);
+        else show('choice');
+      }
+      function renderTour() {
+        const item = tour[tourIndex];
+        $('#tourEyebrow').textContent = item.eyebrow;
+        $('#tourTitle').innerHTML = item.title;
+        $('#tourCardTitle').textContent = item.card;
+        $('#tourCopy').textContent = item.copy;
+        [...$('#tourSteps').children].forEach((node, i) => node.classList.toggle('done', i <= tourIndex));
+        $('#tourBack').disabled = tourIndex === 0;
+        $('#tourNext').textContent = tourIndex === tour.length - 1 ? 'Finish tour →' : 'Next step →';
+      }
+      function finish() { paused = false; show('finished', { autoplay: false }); markIntroductionSeen(); }
+      function skip() { clearAutoplay(); goToApp(); }
+      function previousFeature() {
+        const index = featureScenes.indexOf(slideNames[current]);
+        if (index > 0) show(featureScenes[index - 1]);
+      }
+
+      $('#brandHome').addEventListener('click', event => { event.preventDefault(); skip(); });
+      $('#beginButton').addEventListener('click', () => { paused = false; show('timer'); });
+      $('#welcomeSkip').addEventListener('click', skip);
+      $('#skipButton').addEventListener('click', skip);
+      $('#exploreButton').addEventListener('click', skip);
+      $('#tourButton').addEventListener('click', () => { tourIndex = 0; renderTour(); show('tour', { autoplay: false }); });
+      $('#tourBack').addEventListener('click', () => { if (tourIndex > 0) { tourIndex--; renderTour(); } });
+      $('#tourNext').addEventListener('click', () => { if (tourIndex < tour.length - 1) { tourIndex++; renderTour(); } else finish(); });
+      $('#tourExit').addEventListener('click', finish);
+      $('#replayButton').addEventListener('click', () => { paused = false; show('welcome', { autoplay: false }); });
+      const finishLink = $('#finishLink');
+      finishLink.href = safeReturnTarget();
+      finishLink.addEventListener('click', event => { event.preventDefault(); goToApp(); });
+      $('#nextButton').addEventListener('click', advanceFeature);
+      $('#previousButton').addEventListener('click', previousFeature);
+      $('#pauseButton').addEventListener('click', () => {
+        if (paused) { paused = false; armAutoplay(remainingMs || duration); }
+        else {
+          paused = true;
+          if (slideDeadline) remainingMs = Math.max(250, slideDeadline - Date.now());
+          clearAutoplay();
+          setProgress(featureScenes.indexOf(slideNames[current]), false);
+        }
+        $('#pauseButton').textContent = paused ? '▶' : 'Ⅱ';
+        $('#pauseButton').setAttribute('aria-label', paused ? 'Resume automatic presentation' : 'Pause automatic presentation');
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { event.preventDefault(); skip(); }
+        if (event.key === 'ArrowRight' && featureScenes.includes(slideNames[current])) { event.preventDefault(); advanceFeature(); }
+        if (event.key === 'ArrowLeft' && featureScenes.includes(slideNames[current])) { event.preventDefault(); previousFeature(); }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (slideDeadline) remainingMs = Math.max(250, slideDeadline - Date.now());
+          clearAutoplay();
+        } else if (!paused && featureScenes.includes(slideNames[current])) armAutoplay(remainingMs || duration);
+      });
+      $('#prototype').addEventListener('mouseenter', () => {
+        hovered = true;
+        if (slideDeadline) remainingMs = Math.max(250, slideDeadline - Date.now());
+        clearAutoplay();
+      });
+      $('#prototype').addEventListener('mouseleave', () => {
+        hovered = false;
+        if (!paused && featureScenes.includes(slideNames[current])) armAutoplay(remainingMs || duration);
+      });
+      applySavedTheme();
+      if (reducedMotion) document.documentElement.classList.add('reduced-motion');
+      show('welcome', { autoplay: false });
+    })();
+  </script>
+  <script defer src="./js/13-seasonal-logo.js?v=1.1.9-typedtimes1"></script>
+</body>
+</html>
